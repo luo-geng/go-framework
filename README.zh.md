@@ -17,7 +17,8 @@
 
 ## 模块说明
 
-- **core**：核心库，包含日志模块 `slogx`。
+- **ai**：AI 基础设施客户端——`openaix`（OpenAI Responses / embeddings 官方 SDK 封装，含流式）、`qdrantx`（Qdrant 官方 gRPC 客户端薄封装）。
+- **core**：核心库，包含日志模块 `slogx`、HTTP 重试下载 `httpx`（零额外依赖）。
 - **gen**：代码生成模块，包含模板引擎和生成逻辑。
 - **web**：Web 开发支持模块，包含分页结构、统一响应格式和 gin 中间件。
 

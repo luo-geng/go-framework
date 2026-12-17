@@ -17,7 +17,8 @@ This is a lightweight development framework based on the Go language, suitable f
 
 ## Module Description
 
-- **core**: Core library, containing the logging module `slogx`.
+- **ai**: AI infrastructure clients — `openaix` (OpenAI Responses / embeddings via the official SDK, streaming included) and `qdrantx` (thin wrapper over the official Qdrant gRPC client).
+- **core**: Core library, containing the logging module `slogx` and retrying HTTP downloads via `httpx` (zero extra dependencies).
 - **gen**: Code generation module, including the template engine and generation logic.
 - **web**: Web development support module, containing pagination structures, unified response formats, and gin middleware.
 
