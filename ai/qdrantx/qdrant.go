@@ -168,6 +168,40 @@ func (q *Qdrant) DeleteByDocID(ctx context.Context, docID string) error {
 	return nil
 }
 
+// docIDsFilter 按一批 doc_id 匹配（MatchAny 任一命中）。
+func docIDsFilter(docIDs []string) *qdrant.Filter {
+	return &qdrant.Filter{Must: []*qdrant.Condition{qdrant.NewMatchKeywords("doc_id", docIDs...)}}
+}
+
+// SetPayloadByDocIDs 原地更新一批文档全部 points 的 kb_id（不动向量与 point id），
+// 供文档跨库迁移使用；每批最多 100 个 doc_id 避免过滤条件过大。
+func (q *Qdrant) SetPayloadByDocIDs(ctx context.Context, docIDs []string, kbID string) error {
+	if len(docIDs) == 0 {
+		return nil
+	}
+	cli, err := q.client()
+	if err != nil {
+		return err
+	}
+	payload := qdrant.NewValueMap(map[string]any{"kb_id": kbID})
+	const batchSize = 100
+	for start := 0; start < len(docIDs); start += batchSize {
+		end := start + batchSize
+		if end > len(docIDs) {
+			end = len(docIDs)
+		}
+		if _, err := cli.SetPayload(ctx, &qdrant.SetPayloadPoints{
+			CollectionName: q.Collection,
+			Wait:           &waitTrue,
+			Payload:        payload,
+			PointsSelector: qdrant.NewPointsSelectorFilter(docIDsFilter(docIDs[start:end])),
+		}); err != nil {
+			return fmt.Errorf("qdrant 按 doc_id 更新 kb_id 失败: %w", err)
+		}
+	}
+	return nil
+}
+
 // ScrollDocChunkIDs 列出某文档在向量库中的全部 point id（对账用）。
 // point id 与 p_doc_chunks.chunk_id 同为标准 uuid 文本，不经归一。
 func (q *Qdrant) ScrollDocChunkIDs(ctx context.Context, docID string) ([]string, error) {
